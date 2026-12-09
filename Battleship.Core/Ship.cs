@@ -18,6 +18,12 @@ public abstract class Ship
     public void Sink()
     {
         Sunken = true;
+
+        foreach (var c in Location)
+        {
+            c.ChangeStatus("Sunk");
+        }
+        
         Owner.Score.LowerCount(Owner);
     }
 

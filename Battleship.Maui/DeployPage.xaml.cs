@@ -273,6 +273,8 @@ public partial class DeployPage : ContentPage
     private async void OnDeployClicked(object? sender, EventArgs e)
     {
         await Task.Delay(2000);
+        DeployBtn.InputTransparent = true;
+        
         try
         {
             BotPlacesShips();
