@@ -11,6 +11,7 @@ public partial class FinalPage : ContentPage
     private Player _player;
     private Bot _bot;
     private bool _gameActive;
+
     public FinalPage(Player player, Bot bot)
     {
         _player = player;
@@ -25,9 +26,10 @@ public partial class FinalPage : ContentPage
     {
         for (int i = 0; i < 10; i++)
         {
-            PlayerGrid.RowDefinitions.Add(new RowDefinition{ Height = GridLength.Star});    //  Star = Equal parts
-            PlayerGrid.ColumnDefinitions.Add(new ColumnDefinition{ Width = GridLength.Star});
+            PlayerGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Star }); //  Star = Equal parts
+            PlayerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Star });
         }
+
         for (int col = 0; col < 10; col++)
         {
             for (int row = 0; row < 10; row++)
@@ -51,7 +53,7 @@ public partial class FinalPage : ContentPage
                     cellButton.Text = "S";
                     cellButton.FontAttributes = FontAttributes.Bold;
                 }
-                
+
                 //  Places the cellbtn into the visual row and column
                 Grid.SetRow(cellButton, row);
                 Grid.SetColumn(cellButton, col);
@@ -61,20 +63,23 @@ public partial class FinalPage : ContentPage
         }
     }
 
-    private void OnCellClicked(object? sender, EventArgs e)
+    private async void OnCellClicked(object? sender, EventArgs e)
     {
         if (sender is Button btn && btn.BindingContext != null)
         {
             dynamic c = btn.BindingContext;
-            
+
+            if (!_gameActive || c.Status == "Hit" || c.Status == "Miss")
+                return;
+
             _player.Hit(c, _bot);
-            
+
             if (_player.HasAHit)
             {
                 btn.Text = "X";
                 btn.FontAttributes = FontAttributes.Bold;
-                
-                if (_bot.Ships.Any( s => s.Location.Any(x => x == c) && s.Sunken))
+
+                if (_bot.Ships.Any(s => s.Location.Any(x => x == c) && s.Sunken))
                 {
                     ShipHit(c, _bot);
                 }
@@ -90,12 +95,12 @@ public partial class FinalPage : ContentPage
                 btn.TextColor = Colors.White;
                 btn.FontAttributes = FontAttributes.Bold;
             }
-            
-            WinCheck(_player, _bot);
-            
+
+            await WinCheck(_player, _bot);
+
             if (!_player.HasAHit && _gameActive)
             {
-                BotAttacks();   
+                BotAttacks();
             }
             else
             {
@@ -117,9 +122,9 @@ public partial class FinalPage : ContentPage
         {
             btn.InputTransparent = true;
         }
-        
+
         Random rand = new();
-        
+
         do
         {
             int timeInSec = rand.Next(1, 3);
@@ -133,13 +138,13 @@ public partial class FinalPage : ContentPage
 
             _bot.Hit(target, _player);
             Button btn = PlayerGrid.Children.OfType<Button>().First(b => b.BindingContext == target);
-            
+
             if (_bot.HasAHit)
             {
                 btn.Text = "X";
                 btn.FontAttributes = FontAttributes.Bold;
-                
-                if (_player.Ships.Any( s => s.Location.Any(x => x == target) && s.Sunken))
+
+                if (_player.Ships.Any(s => s.Location.Any(x => x == target) && s.Sunken))
                 {
                     ShipHit(target, _player);
                 }
@@ -155,7 +160,8 @@ public partial class FinalPage : ContentPage
                 btn.TextColor = Colors.White;
                 btn.FontAttributes = FontAttributes.Bold;
             }
-            WinCheck(_bot, _player);
+
+            await WinCheck(_bot, _player);
         } while (_bot.HasAHit && _gameActive);
 
         //  Activates the buttons for the player until the game ends
@@ -168,7 +174,7 @@ public partial class FinalPage : ContentPage
         }
     }
 
-    private async void WinCheck(Person attacker, Person target)
+    private async Task WinCheck(Person attacker, Person target)
     {
         Person? winner;
         if (target.Ships.All(s => s.Sunken))
@@ -180,12 +186,12 @@ public partial class FinalPage : ContentPage
         {
             winner = null;
         }
-        
+
         if (winner != null)
         {
-            await Task.Delay(2000);
             _gameActive = false;
             attacker.HasAHit = false;
+            await Task.Delay(1500);
         }
     }
 
@@ -193,9 +199,10 @@ public partial class FinalPage : ContentPage
     {
         for (int i = 0; i < 10; i++)
         {
-            BotGrid.RowDefinitions.Add(new RowDefinition{ Height = GridLength.Star});    //  Star = Equal parts
-            BotGrid.ColumnDefinitions.Add(new ColumnDefinition{ Width = GridLength.Star});
+            BotGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Star }); //  Star = Equal parts
+            BotGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Star });
         }
+
         for (int col = 0; col < 10; col++)
         {
             for (int row = 0; row < 10; row++)
@@ -212,7 +219,7 @@ public partial class FinalPage : ContentPage
                     // Coordinates on the button  ||  (char)('A' + r) converts the r index to letter by summing it up with A's index
                     BindingContext = _bot.Board.GetCoordinate(col + 1, (char)('A' + row))
                 };
-                
+
                 //  Unified event handler for all cells
                 cellButton.Clicked += OnCellClicked;
 
@@ -227,7 +234,7 @@ public partial class FinalPage : ContentPage
 
     private void ShipHit(Coordinate coord, Person person)
     {
-        Grid grid = person == _bot ? BotGrid : PlayerGrid; 
+        Grid grid = person == _bot ? BotGrid : PlayerGrid;
         var shipThatIsHit = person.Ships.First(s => s.Sunken && s.Location.Any(x => x == coord));
         foreach (var c in shipThatIsHit.Location)
         {
