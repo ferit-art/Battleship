@@ -272,7 +272,7 @@ public partial class DeployPage : ContentPage
 
     private async void OnDeployClicked(object? sender, EventArgs e)
     {
-        await Task.Delay(2000);
+        await Task.Delay(500);
         DeployBtn.InputTransparent = true;
         
         try

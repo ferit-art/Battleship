@@ -40,6 +40,7 @@ public class Coordinate
         return Status switch
         {
             "Hit" => "|_X|",
+            "Sunk" => "|_X|",
             "Miss" => "|_O|",
             "Ship" => "|_S|",
             _ => "|__|"

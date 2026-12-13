@@ -33,7 +33,7 @@ public class Bot() : Person("Bot")
             return null;
         }
 
-        var possibleX = SearchX(board, shipCount); //   Searches after a previous hit and returns the c's available
+        var possibleX = SearchX(board); //   Searches after a previous hit and returns the c's available
         //   that are nearest to the hit.
         if (possibleX != null)
         {
@@ -49,23 +49,22 @@ public class Bot() : Person("Bot")
         return null;
     }
 
-    private Coordinate? SearchX(Board board, int shipCount)
+    private Coordinate? SearchX(Board board)
     {
         List<Coordinate> hits = board.CoordinateLayout.Where(c =>
-            c.ToText() == "|_X|").ToList();
+            c.Status == "Hit").ToList();
 
         if (hits.Count != 0)
         {
             foreach (var x in hits)
             {
-                SearchOrientation(board, x); //    Checks if there are any hits
-                //    near the C and sets the guess
-                //    orientation
+                SearchOrientation(board, x);
+            }
 
-                List<Coordinate> cNearX;
-                if (GuessAxis != null)
+            if (GuessAxis != null)
+            {
+                foreach (var x in hits)
                 {
-                    //  Returns the available coords from the guess axis
                     List<Coordinate> pool;
                     if (GuessAxis == "y")
                     {
@@ -76,18 +75,28 @@ public class Bot() : Person("Bot")
                         pool = board.CoordinateLayout.Where(c => c.YValue == x.YValue).ToList();
                     }
 
-                    cNearX = pool.Where(c => Coordinate.CIsNextToAnotherC(x, c)
-                                             && c.ToText() != "|_X|" && c.ToText() != "|_O|" 
-                                             && c.XValue >= 1 && c.YValue >= 1).ToList(); // So that SearchX doesn't return from row/column 0
+                    List<Coordinate> cNearX = pool.Where(c =>
+                        Coordinate.CIsNextToAnotherC(x, c)
+                        && (c.Status == "" || c.Status == "Ship")
+                        && c.XValue >= 1 && c.YValue >= 1).ToList();
+
+                    if (cNearX.Count != 0)
+                    {
+                        return cNearX[0];
+                    }
                 }
-                else
-                {
-                    //  If there aren't any previous hits near the last hit
-                    cNearX = board.CoordinateLayout.Where(c =>
-                        Coordinate.CIsNextToAnotherC(x, c) && c.ToText() != "|_X|"
-                                                           && c.ToText() != "|_O|"
-                                                           && c.XValue >= 1 && c.YValue >= 1).ToList(); // Same precaution as the .Where() function in the if statement
-                }
+
+                // Only reaches here if EVERY hit was blocked along GuessAxis -> flip axis
+                GuessAxis = GuessAxis == "x" ? "y" : "x";
+            }
+
+            // PASS 2: Either GuessAxis was null (single hit), or Pass 1 hit dead ends on all hits
+            foreach (var x in hits)
+            {
+                List<Coordinate> cNearX = board.CoordinateLayout.Where(c =>
+                    Coordinate.CIsNextToAnotherC(x, c)
+                    && (c.Status == "" || c.Status == "Ship")
+                    && c.XValue >= 1 && c.YValue >= 1).ToList();
 
                 if (cNearX.Count != 0)
                 {
@@ -104,7 +113,7 @@ public class Bot() : Person("Bot")
         if (GuessAxis == null)
         {
             var xNearX = board.CoordinateLayout.FirstOrDefault(c =>
-                Coordinate.CIsNextToAnotherC(x, c) && c.ToText() == "|_X|");
+                Coordinate.CIsNextToAnotherC(x, c) && c.Status == "Hit");
 
             if (xNearX != null)
             {

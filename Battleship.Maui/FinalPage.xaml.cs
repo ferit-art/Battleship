@@ -127,10 +127,12 @@ public partial class FinalPage : ContentPage
 
         do
         {
-            int timeInSec = rand.Next(1, 3);
+            int timeInSec = rand.Next(1, 2);
             await Task.Delay(timeInSec * 1000);
 
             Coordinate? target;
+            
+            // The bot guesses until a valid guess is returned.
             do
             {
                 target = _bot.Guess(_player.Board, _player.Score.ShipCount);
