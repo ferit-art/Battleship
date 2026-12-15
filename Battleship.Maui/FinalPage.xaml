@@ -51,7 +51,7 @@
             x:Name="ResultOverlay"
             IsVisible="False"
             BackgroundColor="#AA020B14">
-            
+
             <Border
                 HorizontalOptions="Center"
                 VerticalOptions="Center"

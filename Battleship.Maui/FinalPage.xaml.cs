@@ -194,6 +194,9 @@ public partial class FinalPage : ContentPage
             _gameActive = false;
             attacker.HasAHit = false;
             await Task.Delay(1500);
+            
+            ResultLabel.Text = winner == _player ? "VICTORY!" : "DEFEAT!"; // Sets the text to victory/defeat if the winner is player
+            ResultOverlay.IsVisible = true;
         }
     }
 
