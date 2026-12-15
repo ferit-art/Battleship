@@ -250,4 +250,11 @@ public partial class FinalPage : ContentPage
         btn.BorderColor = Colors.Cyan;
         btn.TextColor = Colors.Cyan;
     }
+
+    private async void OnPlayAgainClicked(object? sender, EventArgs e)
+    {
+        await Task.Delay(5); // So that the click animation can play itself out before the button is deactivated
+        PlayAgainBtn.InputTransparent = true;
+        await Navigation.PushAsync(new MainPage());
+    }
 }

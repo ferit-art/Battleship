@@ -5,25 +5,25 @@
              x:Class="Battleship.Maui.FinalPage"
              Shell.NavBarIsVisible="False"
              BackgroundColor="#020B14">
-    
+
     <Grid>
         <!-- BACKGROUND LAYER -->
         <Image
             Source="final_page_bg.jpg"
             Aspect="Fill"
             HorizontalOptions="Fill"
-            VerticalOptions="Fill"/>
-        
+            VerticalOptions="Fill" />
+
         <Grid
             RowDefinitions="Auto, Auto, Auto"
             Padding="20, 20, 20, 20">
-            
+
             <!-- Row 1 -->
             <VerticalStackLayout
                 Grid.Row="0"
                 Margin="27, 31, 0, 0"
                 HorizontalOptions="Center">
-                
+
                 <!-- BOT GRID -->
                 <Grid
                     x:Name="BotGrid"
@@ -31,13 +31,13 @@
                     HeightRequest="348">
                 </Grid>
             </VerticalStackLayout>
-            
+
             <!-- Row 2 -->
             <VerticalStackLayout
                 Grid.Row="1"
                 Margin="27, 58, 0, 0"
                 HorizontalOptions="Center">
-                
+
                 <!-- PLAYER GRID -->
                 <Grid
                     x:Name="PlayerGrid"
@@ -45,6 +45,43 @@
                     HeightRequest="348">
                 </Grid>
             </VerticalStackLayout>
+        </Grid>
+
+        <Grid
+            x:Name="ResultOverlay"
+            IsVisible="False"
+            BackgroundColor="#AA020B14">
+            
+            <Border
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                WidthRequest="280"
+                Padding="24"
+                BackgroundColor="#0A192F"
+                Stroke="#00E5FF"
+                StrokeThickness="2"
+                StrokeShape="RoundRectangle 12">
+
+                <VerticalStackLayout Spacing="16" HorizontalOptions="Center">
+                    <Label
+                        x:Name="ResultLabel"
+                        Text="GAME OVER"
+                        FontSize="26"
+                        FontAttributes="Bold"
+                        TextColor="#E0F7FA"
+                        HorizontalTextAlignment="Center" />
+
+                    <Button
+                        x:Name="PlayAgainBtn"
+                        Text="PLAY AGAIN"
+                        BackgroundColor="#1E3A5F"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        CornerRadius="8"
+                        Clicked="OnPlayAgainClicked" />
+                </VerticalStackLayout>
+            </Border>
+
         </Grid>
     </Grid>
 </ContentPage>
